@@ -20,6 +20,7 @@ import {
     type GalleryPostItem,
     type GalleryCommentItem,
 } from './gallery-types';
+import AlertModal from './AlertModal';
 
 interface GalleryDetailModalProps {
     postId: string;
@@ -56,6 +57,20 @@ export default function GalleryDetailModal({
     const [commentText, setCommentText] = useState('');
     const [submittingComment, setSubmittingComment] = useState(false);
     const [commentError, setCommentError] = useState('');
+
+    // 커스텀 알림 모달
+    const [alertState, setAlertState] = useState<{
+        isOpen: boolean;
+        message: string;
+        type: 'error' | 'success' | 'info';
+    }>({
+        isOpen: false,
+        message: '',
+        type: 'info',
+    });
+    const showAlert = (message: string, type: 'error' | 'success' | 'info' = 'info') => {
+        setAlertState({ isOpen: true, message, type });
+    };
 
     // ESC 키 닫기 및 바디 스크롤 잠금
     useEffect(() => {
@@ -138,7 +153,7 @@ export default function GalleryDetailModal({
             setPost((prev) => (prev ? { ...prev, like_count: newCount } : prev));
             onLikeChanged(postId, newLiked, newCount);
         } catch (err: any) {
-            alert(err?.message || '좋아요 처리 중 오류가 발생했습니다.');
+            showAlert(err?.message || '좋아요 처리 중 오류가 발생했습니다.', 'error');
         } finally {
             setLiking(false);
         }
@@ -162,7 +177,7 @@ export default function GalleryDetailModal({
 
             onDeleted(postId);
         } catch (err: any) {
-            alert(err?.message || '삭제 중 오류가 발생했습니다.');
+            showAlert(err?.message || '삭제 중 오류가 발생했습니다.', 'error');
             setDeleting(false);
         }
     }
@@ -229,7 +244,7 @@ export default function GalleryDetailModal({
             setPost((prev) => (prev ? { ...prev, comment_count: newCount } : prev));
             onCommentCountChanged(postId, newCount);
         } catch (err: any) {
-            alert(err?.message || '댓글 삭제 중 오류가 발생했습니다.');
+            showAlert(err?.message || '댓글 삭제 중 오류가 발생했습니다.', 'error');
         }
     }
 
@@ -468,6 +483,12 @@ export default function GalleryDetailModal({
                     )}
                 </div>
             </div>
+            <AlertModal
+                isOpen={alertState.isOpen}
+                message={alertState.message}
+                type={alertState.type}
+                onClose={() => setAlertState((prev) => ({ ...prev, isOpen: false }))}
+            />
         </div>
     );
 }

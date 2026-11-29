@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useNewsAccount } from './news-account';
 import { CommunityPostItem } from './community-list';
+import AlertModal from './AlertModal';
 
 interface CommentItem {
     id: string;
@@ -100,6 +101,26 @@ export function CommunityDetail({ postId }: CommunityDetailProps) {
     // 모달 이미지 확대
     const [zoomImage, setZoomImage] = useState<string | null>(null);
 
+    // 커스텀 알림 모달
+    const [alertState, setAlertState] = useState<{
+        isOpen: boolean;
+        message: string;
+        type: 'error' | 'success' | 'info';
+    }>({
+        isOpen: false,
+        message: '',
+        type: 'info',
+    });
+    const alertCallbackRef = React.useRef<(() => void) | null>(null);
+    const showAlert = (
+        message: string,
+        type: 'error' | 'success' | 'info' = 'info',
+        onCloseCallback?: () => void
+    ) => {
+        alertCallbackRef.current = onCloseCallback ?? null;
+        setAlertState({ isOpen: true, message, type });
+    };
+
     function loadPost() {
         setLoading(true);
         setError('');
@@ -137,7 +158,7 @@ export function CommunityDetail({ postId }: CommunityDetailProps) {
     // 추천 토글
     async function handleToggleLike() {
         if (!user) {
-            alert('로그인 후 추천할 수 있습니다.');
+            showAlert('로그인 후 추천할 수 있습니다.', 'info');
             return;
         }
 
@@ -151,7 +172,7 @@ export function CommunityDetail({ postId }: CommunityDetailProps) {
             setLikedByMe(data.liked);
             setLikeCount(data.likeCount);
         } catch (err: any) {
-            alert(err.message || '추천 처리 중 오류가 발생했습니다.');
+            showAlert(err.message || '추천 처리 중 오류가 발생했습니다.', 'error');
         }
     }
 
@@ -168,10 +189,12 @@ export function CommunityDetail({ postId }: CommunityDetailProps) {
             const data: any = await res.json();
             if (!res.ok) throw new Error(data.error || '게시글 삭제에 실패했습니다.');
 
-            alert('게시글이 삭제되었습니다.');
-            router.push(`/community/${post?.board_type || 'free'}`);
+            const targetBoard = post?.board_type || 'free';
+            showAlert('게시글이 삭제되었습니다.', 'success', () => {
+                router.push(`/community/${targetBoard}`);
+            });
         } catch (err: any) {
-            alert(err.message || '게시글 삭제 중 오류가 발생했습니다.');
+            showAlert(err.message || '게시글 삭제 중 오류가 발생했습니다.', 'error');
         }
     }
 
@@ -191,7 +214,7 @@ export function CommunityDetail({ postId }: CommunityDetailProps) {
 
             setPost((prev) => prev ? { ...prev, status: newStatus as any } : null);
         } catch (err: any) {
-            alert(err.message || '상태 변경 오류');
+            showAlert(err.message || '상태 변경 오류', 'error');
         } finally {
             setStatusUpdating(false);
         }
@@ -247,7 +270,7 @@ export function CommunityDetail({ postId }: CommunityDetailProps) {
                 setPost({ ...post, comment_count: data.commentCount });
             }
         } catch (err: any) {
-            alert(err.message || '댓글 삭제 중 오류가 발생했습니다.');
+            showAlert(err.message || '댓글 삭제 중 오류가 발생했습니다.', 'error');
         }
     }
 
@@ -576,6 +599,17 @@ export function CommunityDetail({ postId }: CommunityDetailProps) {
                     </div>
                 )}
             </main>
+            <AlertModal
+                isOpen={alertState.isOpen}
+                message={alertState.message}
+                type={alertState.type}
+                onClose={() => {
+                    setAlertState((prev) => ({ ...prev, isOpen: false }));
+                    const cb = alertCallbackRef.current;
+                    alertCallbackRef.current = null;
+                    if (cb) cb();
+                }}
+            />
         </div>
     );
 }

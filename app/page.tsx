@@ -466,7 +466,14 @@ export default function Page({
           <div className="translation-bar">
             <div>
               <b>다국어 피드 자동 번역</b>
-              <span>
+              <span
+                role={translation.status === "error" ? "alert" : undefined}
+                style={
+                  translation.status === "error"
+                    ? { color: "#a43a30", fontWeight: 600 }
+                    : undefined
+                }
+              >
                 {translation.status === "ready"
                   ? translation.enabled
                     ? translation.pending
@@ -475,7 +482,10 @@ export default function Page({
                     : "원문을 표시합니다"
                   : translation.status === "downloading"
                     ? `언어팩 준비 중 ${translation.progress}%`
-                    : translation.notice}
+                    : translation.status === "error"
+                      ? translation.notice ||
+                        "언어팩 다운로드에 실패했습니다. 다시 시도해 주세요."
+                      : translation.notice}
               </span>
             </div>
             {translation.status === "ready" && translation.needsActivation && (
@@ -496,7 +506,9 @@ export default function Page({
                 >
                   {translation.status === "downloading"
                     ? "다운로드 중…"
-                    : "자동 번역 켜기"}
+                    : translation.status === "error"
+                      ? "다시 시도"
+                      : "자동 번역 켜기"}
                 </button>
               )
             )}

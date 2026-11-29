@@ -13,7 +13,7 @@ export default function ArticleContent({url,feedUrl,summary,ready}:{url:string;f
  },[url,feedUrl,ready]);
  const items=useMemo(()=>content?.paragraphs.map((text,index)=>({link:url+'#article-paragraph-'+index,title:text,description:''}))||[],[content,url]);const translation=useNewsTranslation(items);
  return <section className="article-content" aria-label="기사 본문" aria-busy={!ready||loading}>
-  <div className="article-content-heading"><h2>{content?.kind==='social'?'게시물 본문 · 이미지 · 영상':'기사 본문 · 사진'}</h2>{content&&<div>{translation.needsActivation&&<button type="button" onClick={translation.start}>새 언어팩 준비</button>}{translation.status==='ready'?<button type="button" onClick={translation.toggle}>{translation.enabled?'원문 보기':'한국어 보기'}</button>:translation.status==='needs-activation'?<button type="button" onClick={translation.start}>본문 자동 번역 켜기</button>:null}</div>}</div>
+  <div className="article-content-heading"><h2>{content?.kind==='social'?'게시물 본문 · 이미지 · 영상':'기사 본문 · 사진'}</h2>{content&&<div>{translation.needsActivation&&<button type="button" onClick={translation.start}>새 언어팩 준비</button>}{translation.status==='ready'?<button type="button" onClick={translation.toggle}>{translation.enabled?'원문 보기':'한국어 보기'}</button>:(translation.status==='needs-activation'||translation.status==='error')?<button type="button" onClick={translation.start}>{translation.status==='error'?'다시 시도':'본문 자동 번역 켜기'}</button>:null}</div>}</div>
   {(!ready||loading)&&<p className="article-content-status" role="status">RSS와 원문에서 기사 내용·사진을 불러오는 중…</p>}
   {error&&<><p className="article-content-status" role="status">{error} 아래 원문 바로가기에서 확인해 주세요.</p>{summary&&<p className="article-fallback-summary">{summary}</p>}</>}
   {content&&<>

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Rss, KeyRound, Search, FileText, Users, ArrowUpRight, Activity, UserPlus, Eye } from 'lucide-react';
+import { parseJsonSafe } from '../lib/safe-json';
 
 const sections = [
     { href: '/admin/social', title: 'SNS 자체 수집', description: '인스타그램·X 수집 상태와 미디어 누락을 확인합니다.', Icon: Rss },
@@ -17,19 +18,34 @@ const sections = [
 export default function AdminHome() {
     const [stats, setStats] = useState({ todayVisitors: 0, totalVisits: 0, todayNewUsers: 0, totalUsers: 0 });
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    const loadStats = useCallback(async () => {
+        setLoading(true);
+        setError('');
+        try {
+            const res = await fetch('/api/admin/dashboard-stats', { cache: 'no-store' });
+            const data = await parseJsonSafe<typeof stats>(res);
+            if (!res.ok || data.ok === false || data.error) {
+                throw new Error(data.error || '통계 데이터를 불러오지 못했습니다.');
+            }
+            setStats({
+                todayVisitors: Number(data.todayVisitors ?? 0),
+                totalVisits: Number(data.totalVisits ?? 0),
+                todayNewUsers: Number(data.todayNewUsers ?? 0),
+                totalUsers: Number(data.totalUsers ?? 0),
+            });
+        } catch (err) {
+            console.error('통계 데이터 로딩 실패:', err);
+            setError(err instanceof Error ? err.message : '통계 데이터를 불러오지 못했습니다.');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        fetch('/api/admin/dashboard-stats')
-            .then(res => res.json())
-            .then(data => {
-                setStats(data as typeof stats);
-                setLoading(false);
-            })
-            .catch(err => {
-                console.error('통계 데이터 로딩 실패:', err);
-                setLoading(false);
-            });
-    }, []);
+        void loadStats();
+    }, [loadStats]);
 
     return (
         <div className="admin-page">
@@ -42,6 +58,30 @@ export default function AdminHome() {
                 </div>
                 <span className="category-tag">관리자 전용</span>
             </header>
+
+            {error && (
+                <div
+                    className="admin-error"
+                    role="alert"
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '1rem',
+                        marginBottom: '1.5rem',
+                    }}
+                >
+                    <span>{error}</span>
+                    <button
+                        type="button"
+                        className="refresh"
+                        onClick={() => void loadStats()}
+                        disabled={loading}
+                    >
+                        다시 시도
+                    </button>
+                </div>
+            )}
 
             {/* 🔥 기존 UI 테마(admin-home-grid)를 완벽하게 재사용한 모니터링 위젯 🔥 */}
             <div className="admin-home-grid" style={{ paddingBottom: '3rem', borderBottom: '1px solid #e2e8f0', marginBottom: '3rem' }}>
