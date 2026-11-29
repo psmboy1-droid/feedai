@@ -782,9 +782,8 @@ export default function FeedDirectory({
 
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        showAlert('디스코드 웹훅 연동은 추후 지원될 PRO 기능입니다.', 'info')
-                                    }
+                                    disabled
+                                    aria-disabled="true"
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -797,6 +796,7 @@ export default function FeedDirectory({
                                         border: '2px solid #f1f5f9',
                                         backgroundColor: '#f8fafc',
                                         color: '#94a3b8',
+                                        opacity: 0.78,
                                     }}
                                 >
                                     디스코드{' '}
@@ -810,15 +810,14 @@ export default function FeedDirectory({
                                             fontWeight: 800,
                                         }}
                                     >
-                                        PRO
+                                        준비 중
                                     </span>
                                 </button>
 
                                 <button
                                     type="button"
-                                    onClick={() =>
-                                        showAlert('이메일 뉴스레터 발송은 추후 지원될 PRO 기능입니다.', 'info')
-                                    }
+                                    disabled
+                                    aria-disabled="true"
                                     style={{
                                         display: 'inline-flex',
                                         alignItems: 'center',
@@ -831,6 +830,7 @@ export default function FeedDirectory({
                                         border: '2px solid #f1f5f9',
                                         backgroundColor: '#f8fafc',
                                         color: '#94a3b8',
+                                        opacity: 0.78,
                                     }}
                                 >
                                     이메일{' '}
@@ -844,7 +844,7 @@ export default function FeedDirectory({
                                             fontWeight: 800,
                                         }}
                                     >
-                                        PRO
+                                        준비 중
                                     </span>
                                 </button>
                             </div>
@@ -1214,7 +1214,7 @@ export default function FeedDirectory({
                                                 fontWeight: 800,
                                             }}
                                         >
-                                            PRO
+                                            준비 중
                                         </span>
                                     </label>
                                     <input
@@ -1257,7 +1257,7 @@ export default function FeedDirectory({
                                                 fontWeight: 800,
                                             }}
                                         >
-                                            PRO
+                                            준비 중
                                         </span>
                                     </label>
                                     <input

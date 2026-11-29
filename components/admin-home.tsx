@@ -83,30 +83,30 @@ export default function AdminHome() {
                 </div>
             )}
 
-            {/* 🔥 기존 UI 테마(admin-home-grid)를 완벽하게 재사용한 모니터링 위젯 🔥 */}
-            <div className="admin-home-grid" style={{ paddingBottom: '3rem', borderBottom: '1px solid #e2e8f0', marginBottom: '3rem' }}>
-                <div className="admin-home-card" style={{ cursor: 'default' }}>
-                    <span className="admin-home-icon" style={{ color: '#3b82f6' }}><Activity size={24} /></span>
-                    <h2 style={{ fontSize: '2.2rem', margin: '0.5rem 0' }}>{loading ? '-' : stats.todayVisitors.toLocaleString()}</h2>
-                    <p style={{ fontWeight: 600 }}>오늘 방문자 수 (DAU)</p>
-                </div>
-                
-                <div className="admin-home-card" style={{ cursor: 'default' }}>
-                    <span className="admin-home-icon" style={{ color: '#6366f1' }}><Eye size={24} /></span>
-                    <h2 style={{ fontSize: '2.2rem', margin: '0.5rem 0' }}>{loading ? '-' : stats.totalVisits.toLocaleString()}</h2>
-                    <p style={{ fontWeight: 600 }}>누적 총 방문자</p>
+            {/* 상단 통계 위젯 (하단 메뉴 카드와 동일한 테두리·라운드·여백 시스템) */}
+            <div className="admin-stats-grid">
+                <div className="admin-stat-card">
+                    <span className="admin-home-icon"><Activity size={24} /></span>
+                    <strong className="admin-stat-value">{loading ? '-' : stats.todayVisitors.toLocaleString()}</strong>
+                    <p className="admin-stat-label">오늘 방문자 수 (DAU)</p>
                 </div>
 
-                <div className="admin-home-card" style={{ cursor: 'default' }}>
-                    <span className="admin-home-icon" style={{ color: '#10b981' }}><UserPlus size={24} /></span>
-                    <h2 style={{ fontSize: '2.2rem', margin: '0.5rem 0' }}>{loading ? '-' : stats.todayNewUsers.toLocaleString()}</h2>
-                    <p style={{ fontWeight: 600 }}>오늘 신규 가입</p>
+                <div className="admin-stat-card">
+                    <span className="admin-home-icon"><Eye size={24} /></span>
+                    <strong className="admin-stat-value">{loading ? '-' : stats.totalVisits.toLocaleString()}</strong>
+                    <p className="admin-stat-label">누적 총 방문자</p>
                 </div>
 
-                <div className="admin-home-card" style={{ cursor: 'default' }}>
-                    <span className="admin-home-icon" style={{ color: '#8b5cf6' }}><Users size={24} /></span>
-                    <h2 style={{ fontSize: '2.2rem', margin: '0.5rem 0' }}>{loading ? '-' : stats.totalUsers.toLocaleString()}</h2>
-                    <p style={{ fontWeight: 600 }}>피드AI 총 가입자</p>
+                <div className="admin-stat-card">
+                    <span className="admin-home-icon"><UserPlus size={24} /></span>
+                    <strong className="admin-stat-value">{loading ? '-' : stats.todayNewUsers.toLocaleString()}</strong>
+                    <p className="admin-stat-label">오늘 신규 가입</p>
+                </div>
+
+                <div className="admin-stat-card">
+                    <span className="admin-home-icon"><Users size={24} /></span>
+                    <strong className="admin-stat-value">{loading ? '-' : stats.totalUsers.toLocaleString()}</strong>
+                    <p className="admin-stat-label">피드AI 총 가입자</p>
                 </div>
             </div>
 

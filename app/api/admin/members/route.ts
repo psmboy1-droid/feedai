@@ -39,10 +39,20 @@ export async function GET(req: Request) {
         const { data: profilesData, error: profilesError } = await supabase.from('profiles').select('*');
         if (profilesError) throw profilesError;
 
+        const { data: accountsData, error: accountsError } = await supabase
+            .from('news_accounts')
+            .select('user_id, tokens');
+        if (accountsError) throw accountsError;
+
+        const accountTokenMap = new Map<string, number | null>(
+            (accountsData || []).map(a => [a.user_id, a.tokens])
+        );
+
         const user = await getChatGPTUser();
 
         let members = authData.users.map(authUser => {
             const profile = profilesData.find(p => p.id === authUser.id) || {};
+            const accountTokens = accountTokenMap.get(authUser.id);
             const name = authUser.user_metadata?.name || authUser.email?.split('@')[0] || '이름 미등록';
             return {
                 id: authUser.id,
@@ -50,7 +60,7 @@ export async function GET(req: Request) {
                 email: authUser.email || '',
                 plan: profile.tier || 'free',
                 expiresAt: profile.expires_at || null,
-                tokens: profile.tokens || 0,
+                tokens: accountTokens ?? profile.tokens ?? 0,
                 revision: profile.revision || 0,
                 createdAt: authUser.created_at,
                 updatedAt: authUser.updated_at || authUser.created_at,
@@ -134,6 +144,34 @@ export async function PUT(req: Request) {
                 revision: 1
             });
             if (error) throw error;
+        }
+
+        // 3. 실제 AI 크레딧 차감/사이드바 표시 기준 테이블(news_accounts.tokens) 동기화
+        const now = new Date().toISOString();
+        const { data: existingAccount, error: accSelectErr } = await supabase
+            .from('news_accounts')
+            .select('user_id')
+            .eq('user_id', d.userId)
+            .maybeSingle();
+        if (accSelectErr) throw accSelectErr;
+
+        if (existingAccount) {
+            const { error: accUpdateErr } = await supabase
+                .from('news_accounts')
+                .update({ tokens: d.tokens, updated_at: now })
+                .eq('user_id', d.userId);
+            if (accUpdateErr) throw accUpdateErr;
+        } else {
+            const { error: accInsertErr } = await supabase
+                .from('news_accounts')
+                .insert({
+                    user_id: d.userId,
+                    state: JSON.stringify({ feeds: [], saved: [], read: [] }),
+                    tokens: d.tokens,
+                    created_at: now,
+                    updated_at: now
+                });
+            if (accInsertErr) throw accInsertErr;
         }
 
         return reply({ message: '회원 정보를 성공적으로 저장했습니다.' });

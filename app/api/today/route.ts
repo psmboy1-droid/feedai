@@ -116,7 +116,8 @@ export async function POST(req: Request) {
                 (['collecting', 'queued', 'in_progress'].includes(old.status) && age < 3900000))
         )
             return reply(briefView(old));
-        if (old && age < 60000) return reply({ error: '잠시 후 다시 시도해 주세요.' }, 429);
+        const cooldownMs = old?.status === 'failed' ? 5000 : 60000;
+        if (old && age < cooldownMs) return reply({ error: '잠시 후 다시 시도해 주세요.' }, 429);
         requestId = crypto.randomUUID();
         const now = new Date().toISOString();
         const dbData = {
@@ -162,8 +163,11 @@ export async function POST(req: Request) {
             return reply(briefView((await briefRow(user.userId))!));
         }
         const reserved = await reserveToken(user.userId, requestId, 'summary:' + key);
-        if (!reserved.claimed || !reserved.row)
-            throw Error('AI 크레딧이 부족하거나 다른 요청을 접수 중입니다.');
+        if (!reserved.claimed || !reserved.row) {
+            const creditMessage = 'AI 크레딧이 부족합니다.';
+            await updateBrief(user.userId, requestId, { status: 'failed', error: creditMessage }).catch(() => {});
+            return reply({ status: 'failed', error: creditMessage }, 402);
+        }
         chargedId = reserved.row.id;
         const job = await startSummary(user.userId, snapshot);
         if (!/^(resp_|queue_)[a-zA-Z0-9_-]{1,200}$/.test(job.id || ''))
@@ -185,9 +189,10 @@ export async function POST(req: Request) {
         await saveTicket(chargedId, user.userId, job.id, completed ? 'completed' : 'in_progress');
         return reply(briefView((await briefRow(user.userId))!), completed ? 200 : 202);
     } catch (e) {
+        console.error('[api/today] POST error:', e);
         if (chargedId) await refundToken(chargedId, user.userId);
         const message = e instanceof Error ? e.message : '요약 생성 실패';
-        const safe = /^(AI |관리자)/.test(message)
+        const safe = /^(AI |관리자|OpenAI )/.test(message)
             ? message
             : '개인 요약을 생성하지 못했습니다. 다시 시도해 주세요.';
         if (requestId)

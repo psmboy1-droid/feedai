@@ -202,9 +202,9 @@ export function CommunityWrite({ editId }: CommunityWriteProps) {
         return (
             <div className="community-container">
                 <header className="topbar"><TopMenu /></header>
-                <div className="community-loading-state">
+                <div className="community-loading-state" role="status">
                     <div className="community-spinner" />
-                    <p>페이지를 준비 중입니다…</p>
+                    <p>{initialLoading ? '게시글 정보를 불러오고 있습니다…' : '글쓰기 화면을 준비하고 있습니다…'}</p>
                 </div>
             </div>
         );
