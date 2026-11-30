@@ -51,7 +51,9 @@ export async function membership(userId: string) {
         };
 
         if (!raw) {
-            updateData.tokens = 0;
+            if (typeof row.tokens !== 'number') {
+                updateData.tokens = 100;
+            }
         } else if (grant > 0) {
             updateData.tokens = (row.tokens || 0) + grant;
         }
